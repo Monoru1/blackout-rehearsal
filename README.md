@@ -1,22 +1,20 @@
-# Blackout Rehearsal — v0.1
-A synthetic rescue drill about choosing the recovery order, not a reconstruction of any real infrastructure.
-Open Blackout-Rehearsal-preview.html in a desktop browser for the standalone interaction prototype. No server, account, or internet required. This is not a PICO package.
+# Blackout Rehearsal
 
-## Play
-Try Dispatch, then Backup Vault → Identity Core → Dispatch: recover at T+11, one minute late.
-Reset. Try Backup Vault → Identity Core → Dispatch: recover at T+8, two minutes early.
-Each success records evidence; an attempted recovery without a proved dependency costs three simulated minutes.
+A synthetic disaster-recovery drill. Restore three services in order before the simulated deadline. It does not connect to real infrastructure.
 
-## Native target
-Make the dependency physically readable: three station anchors, stepping deeper from Vault on the left through Identity in the center to Dispatch on the right, route lines that illuminate after verified recovery, a trace anchored under the action, and a reset within reach. Keep the two outcomes available from the same spawn. Never force head or camera movement. Design an obvious controller click path for emulator review.
-Use the official Native Spatial SDK Stage template. On a supported Windows/macOS computer with Node 20+, review the [organizer's setup](https://picospaceprogram.com/) and [PICO quickstart](https://developer.picoxr.com/document/pico-cli/quickstart-spatial/) before installing. Provision 32 GB free for the emulator. Generate the blank project:
-```
-pico-cli project create --sdk-type spatial --name BlackoutRehearsal --package com.ryadsaka.blackout --template stage --dir native
-```
-Validate the official blank app first. Then integrate engine/Recovery.kt under the Android source root. The Kotlin module mirrors the tested JS rules but has not been compiled. Start the official emulator (not a generic Android emulator), install the APK, test both runs/reset, record the real app.
-Keep AI assistance notes for disclosure. Submission requires an APK, code, testing instructions and real screen capture. Nothing published or submitted.
+## What is ready
 
-## Evidence
-- Node test runner: seven engine checks.
-- Standalone generated JS: smoke verified using a DOM shim (not browser rendering).
-- PICO emulator: not run. Current cloud machine is Linux with no /dev/kvm and under 8 GB free; no official SDK/runtime installed.
+- **Native V2 debug APK:** built with PICO Spatial SDK 6.3.4 for `arm64-v8a`; package `com.ryadsaka.blackout`. The build logs and artifact checksum were reviewed. Four Kotlin engine tests and seven JavaScript tests passed. This is build and engine evidence, not proof of playability in XR.
+- **XR validation pending:** installation, spatial depth, controller-ray selection, and Reset have not yet been verified on the official PICO OS 6 emulator or hardware. There is no public APK release or XR demo video yet.
+- **Browser preview:** open `Blackout-Rehearsal-preview.html` to try the standalone 2D interaction prototype. It is not the native app.
+
+## Try both paths
+
+1. Select **Dispatch** first. The attempt is denied and costs three simulated minutes. Recover **Backup Vault → Identity Core → Dispatch** to finish at **T+11 / OBJECTIVE MISSED**.
+2. Select **Reset**. Recover **Backup Vault → Identity Core → Dispatch** without the extra attempt to finish at **T+8 / OBJECTIVE MET**.
+
+## Build and test the native stage
+
+Follow [DELIVERY.md](DELIVERY.md) for the pinned PICO sample, Android SDK setup, Gradle commands, expected debug APK checksum, and the emulator protocol. Use the [official PICO emulator guide](https://developer.picoxr.com/document/pico-cli/emulator-guide/). Check the guest ABI before installation. Use the virtual controller ray for validation; a desktop mouse click is not a substitute.
+
+The V2 stage places Vault left and nearest, Identity center at intermediate depth, and Dispatch right and deepest. Those placements are defined in code; their appearance and reachability still need a native run.
