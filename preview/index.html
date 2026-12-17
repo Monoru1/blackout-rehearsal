@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blackout Rehearsal — interaction prototype</title>
+<style>
+:root{color-scheme:dark;--base:#141c20;--ink:#f4ead6;--soft:#b6c2bf;--amber:#f6bf66;--green:#acd99b;--red:#ed9478}*{box-sizing:border-box}body{margin:0;background:var(--base);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1090px;margin:auto;padding:clamp(20px,5vw,65px)}header{display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap;border-bottom:1px solid #57605b;padding-bottom:24px}h1{font-size:clamp(37px,7vw,80px);letter-spacing:-.075em;line-height:.98;margin:.22em 0;max-width:550px}p{margin:.35em 0}.mono,small{font:12px/1.5 ui-monospace,monospace;letter-spacing:.11em;text-transform:uppercase}.mono{color:var(--amber)}.status{font:700 clamp(38px,6vw,65px)/1 monospace}.soft,small{color:var(--soft)}#room{margin:24px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;perspective:700px}.station{display:grid;grid-template-rows:auto 1fr auto;min-height:180px;padding:20px;text-align:left;background:#1a2429;color:var(--ink);border:1px solid #616b61;border-top:4px solid #616b61;border-radius:4px;font:inherit;cursor:pointer}.station strong{font-size:clamp(17px,3vw,26px);align-self:center}.station[data-state=verified]{border-top-color:var(--green)}.station[data-state=blocked]{border-top-color:var(--red)}.station[data-state=verified] span{color:var(--green)}.station[data-state=blocked] span{color:var(--red)}.station:disabled{cursor:default}.station:not(:disabled):hover{background:#26363b}button:focus-visible{outline:2px solid var(--amber);outline-offset:3px}.bars{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #57605b;padding:15px 0}.plain{background:transparent;color:var(--ink);border:1px solid #788179;padding:9px 14px;cursor:pointer}ol{padding-left:25px}li{padding:4px 0}#verdict{font-weight:750;letter-spacing:.13em}#verdict.good{color:var(--green)}#verdict.bad{color:var(--red)}@media(max-width:520px){#room{grid-template-columns:1fr}.station{min-height:114px;padding:14px}}
+</style></head>
+<body><main><header><div><div class="mono">RESILIENCE SIMULATION / DRILL 01</div><h1>Blackout<br>Rehearsal</h1><p class="soft">Restore emergency dispatch within 10 simulated minutes.</p></div><div><div class="mono">Elapsed</div><div class="status" id="clock">00:00</div><small>SIMULATED / TARGET 10:00</small></div></header>
+<p style="margin-top:16px">Choose a station to attempt recovery. Dispatch depends on Identity; Identity depends on the Vault.</p><section id="room" aria-label="Recovery stations"></section>
+<div class="bars"><span id="verdict" aria-live="polite">RECOVERY IN PROGRESS</span><button class="plain" id="reset">Reset drill</button></div><p class="mono">Evidence log</p><p class="soft" id="event" role="status">No recovery action taken yet.</p><ol id="log" aria-label="Recovery history"></ol><footer><small>DESKTOP INTERACTION PROTOTYPE · SYNTHETIC SCENARIO · NOT A PICO BUILD</small></footer></main>
+<script type="module">
+import {stations,reset,act,verdict} from './engine.mjs';
+let state=reset();const el=id=>document.getElementById(id);
+for(const s of stations){
+ const b=document.createElement('button');b.type='button';b.className='station';b.id=s.id;
+ const zone=document.createElement('small');zone.textContent=s.zone;
+ const name=document.createElement('strong');name.textContent=s.name;
+ const status=document.createElement('span');status.className='mono';
+ b.append(zone,name,status);el('room').append(b);
+ b.onclick=()=>{state=act(state,s.id);render();};
+}
+function render(){
+ el('clock').textContent=String(state.minute).padStart(2,'0')+':00';
+ const result=verdict(state);el('verdict').textContent=result;
+ el('verdict').className=result==='OBJECTIVE MET'?'good':result==='OBJECTIVE MISSED'?'bad':'';
+ for(const s of stations){
+  const b=el(s.id);b.dataset.state=state.state[s.id];b.lastElementChild.textContent=state.state[s.id];b.disabled=state.state[s.id]==='verified'||result!=='RECOVERY IN PROGRESS';
+ }
+ el('log').replaceChildren(...state.log.map(e=>{
+   const li=document.createElement('li');li.textContent='T+'+e.minute+' min · '+stations.find(s=>s.id===e.id).name+' · '+e.detail;return li;
+ }));
+ const last=state.log.at(-1);el('event').textContent=last?last.detail:'No recovery action taken yet.';
+}
+el('reset').onclick=()=>{state=reset();render();el('vault').focus();};render();
+</script></body></html>

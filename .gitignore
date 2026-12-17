@@ -1,0 +1,9 @@
+reference/
+*.apk
+*.jar
+*.zip
+*.tgz
+.gradle/
+build/
+local.properties
+.env*

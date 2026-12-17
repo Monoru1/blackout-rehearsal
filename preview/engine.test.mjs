@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {act,reset,verdict} from './engine.mjs';
+const replay=(...moves)=>moves.reduce(act,reset());
+test('correct order passes at T+8',()=>{ const s=replay('vault','identity','dispatch');assert.equal(s.minute,8);assert.equal(verdict(s),'OBJECTIVE MET');});
+test('early dispatch costs three minutes and misses after recovery',()=>{const s=replay('dispatch','vault','identity','dispatch');assert.equal(s.minute,11);assert.equal(s.log[0].kind,'blocked');assert.equal(verdict(s),'OBJECTIVE MISSED');});
+test('premature identity also cannot fake restoration',()=>{const s=replay('identity','vault');assert.equal(s.state.identity,'blocked');assert.match(s.log[0].detail,/Backup Vault/);});
+test('bad id leaves state untouched',()=>{const s=reset();for(const id of ['oops','__proto__','constructor'])assert.strictEqual(act(s,id),s);});
+test('duplicates cannot reset state or accrue fake time',()=>{let s=replay('vault');assert.strictEqual(act(s,'vault'),s);});
+test('completion freezes result and reset clears it',()=>{const s=replay('vault','identity','dispatch');assert.strictEqual(act(s,'dispatch'),s);assert.equal(verdict(reset()),'RECOVERY IN PROGRESS');assert.deepEqual(reset().log,[]);});
+test('all six orderings obey dependency gates',()=>{const ids=['vault','identity','dispatch'];for(const a of ids)for(const b of ids.filter(v=>v!==a)){const c=ids.find(v=>v!==a&&v!==b);const s=replay(a,b,c);assert.equal(s.state.dispatch==='verified',a==='vault'&&b==='identity');}});
