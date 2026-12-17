@@ -34,7 +34,7 @@ fun mainApp(scope: SpatialAppScope) = with(scope) {
         linkedMapOf(
             "vault" to Vector3(-1.3f, 1.3f, -3.0f),
             "identity" to Vector3(0f, 1.3f, -3.35f),
-            "dispatch" to Vector3(1.3f, 1.3f, -3.0f),
+            "dispatch" to Vector3(1.3f, 1.3f, -3.7f),
             "clock" to Vector3(0f, 2.0f, -3.0f),
         )
     }

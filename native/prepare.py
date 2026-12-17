@@ -27,6 +27,9 @@ shutil.copyfile(HOME / "native/Main.kt", main / "java/com/pico/spatialui/sample/
 engine = main / "java/com/ryadsaka/blackout/engine"
 engine.mkdir(parents=True)
 shutil.copyfile(HOME / "engine/Recovery.kt", engine/"Recovery.kt")
+tests = app / "src/test/java/com/ryadsaka/blackout/engine"
+tests.mkdir(parents=True)
+shutil.copyfile(HOME / "engine/RecoveryTest.kt", tests/"RecoveryTest.kt")
 gradle = app / "build.gradle.kts"
 text = gradle.read_text(encoding="utf-8")
 old = 'applicationId = "com.pico.spatialui.sample"'
