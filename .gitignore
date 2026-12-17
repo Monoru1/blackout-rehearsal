@@ -7,3 +7,4 @@ reference/
 build/
 local.properties
 .env*
+native-build/

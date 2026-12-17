@@ -21,3 +21,6 @@
 - SDK stage documentation: https://developer.picoxr.com/document/spatial-sdk/register-stages/
 - Android and official emulator setup: https://developer.picoxr.com/document/pico-cli/quickstart-spatial/
 - Hackathon: https://pico-space-program.devpost.com/rules — closes 1 February 2027, 21:00 Paris. Internal goals: freeze 24 January; native replay/capture by 27 January; submit by 29 January if gates pass.
+
+## Pinned integration scaffold
+`python3 native/prepare.py PATH_TO_PINNED_SPATIALUI_REFERENCE native-build` generates the Android project with the Stage overlay, unique application ID and engine. This was materialized locally. In the generated folder run `gradlew.bat assembleDebug` (Windows) or `./gradlew assembleDebug` (macOS), after the Android SDK and license setup. The SDK build and emulator gates remain separate. PICO sample license/notices are retained by the generator; replace the sample launcher artwork before an official release.
