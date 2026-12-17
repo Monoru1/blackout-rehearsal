@@ -8,7 +8,7 @@ Reset. Try Backup Vault → Identity Core → Dispatch: recover at T+8, two minu
 Each success records evidence; an attempted recovery without a proved dependency costs three simulated minutes.
 
 ## Native target
-Make the dependency physically readable: three station anchors (left, farther away in the center, right), route lines that illuminate after verified recovery, a trace anchored under the action, and a reset within reach. Keep the two outcomes available from the same spawn. Never force head or camera movement. Design an obvious controller click path for emulator review.
+Make the dependency physically readable: three station anchors, stepping deeper from Vault on the left through Identity in the center to Dispatch on the right, route lines that illuminate after verified recovery, a trace anchored under the action, and a reset within reach. Keep the two outcomes available from the same spawn. Never force head or camera movement. Design an obvious controller click path for emulator review.
 Use the official Native Spatial SDK Stage template. On a supported Windows/macOS computer with Node 20+, review the [organizer's setup](https://picospaceprogram.com/) and [PICO quickstart](https://developer.picoxr.com/document/pico-cli/quickstart-spatial/) before installing. Provision 32 GB free for the emulator. Generate the blank project:
 ```
 pico-cli project create --sdk-type spatial --name BlackoutRehearsal --package com.ryadsaka.blackout --template stage --dir native

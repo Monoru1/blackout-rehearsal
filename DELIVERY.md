@@ -36,3 +36,29 @@ Executed on a Linux x86_64 cloud workspace, OpenJDK 21.0.13, no KVM. Debug build
 - Open items before Gate 2: confirm the emulator's ABI accepts an arm64-v8a-only APK; sample pages, Coil and assets are still compiled in (48 MB APK); `versionName` is still the sample's 6.3.4; sample launcher art unchanged.
 
 Independent review: APK size, SHA-256, archive integrity and native ABI matched the supplied build evidence; build and JVM logs show success. I ran the four JUnit engine tests and the seven JS tests independently. This is not an independent full Android rebuild or XR playtest.
+
+## V2 stage depth (17 December 2026, branch claude/pico-native-v2, base 7227212)
+Only change to native code: Dispatch Z from -3.0 to -3.7. Anchors are now Vault (-1.3, 1.3, -3.0), Identity (0, 1.3, -3.35), Dispatch (1.3, 1.3, -3.7); clock unchanged at (0, 2.0, -3.0). Left/centre/right order, engine, application ID and tool versions unchanged. The README now matches the V2 layout. Depths are scene units as written in code; real distance from the user is unverified until the emulator run.
+- Same host, same SDK install and licenses as the first Linux build (no new agreement). `./gradlew --no-daemon assembleDebug testDebugUnitTest --tests 'com.ryadsaka.blackout.engine.*'`: BUILD SUCCESSFUL. 4/4 JVM engine tests, 7/7 JS tests.
+- `app-debug.apk`, 48,130,695 bytes, SHA-256 `1f7cf7442ba2a8f84a7836bd5dbc9c62bfd4fea1a8f4590b240528fd0ad4f672` (debug signature). aapt2: `com.ryadsaka.blackout`, stage `MainStage` style 1, native code `arm64-v8a` only. The float constant -3.7 is present in the dex.
+- Not run: emulator, headset, rendering, depth perception, pointer or controller input.
+
+## Gate 2 pre-install check: guest ABI (record before `adb install`)
+The APK ships native code for `arm64-v8a` only. Measure what the running official emulator guest actually exposes; do not infer it from the host CPU.
+```
+adb devices -l
+adb -s <PICO_SERIAL> shell getprop ro.product.cpu.abilist
+adb -s <PICO_SERIAL> shell getprop ro.product.cpu.abi
+adb -s <PICO_SERIAL> shell getprop ro.dalvik.vm.native.bridge
+adb -s <PICO_SERIAL> shell uname -m
+aapt2 dump badging app-debug.apk | grep native-code
+```
+Choose the official emulator serial shown by adb devices, not another connected device. Record emulator version, host OS/CPU and the raw outputs. Decision: if `abilist` contains `arm64-v8a`, install. Otherwise do not change abiFilters by guess; stop and record the outputs (a non-zero native bridge only suggests translation, the install result is the proof). Then run `adb install -r app-debug.apk` and keep the exact output (`Success` or the `INSTALL_FAILED_*` code), plus `adb shell pm list packages | grep com.ryadsaka.blackout`.
+
+## Gate 2 input protocol: controller ray, separate from desktop pointer
+`Modifier.clickable` compiling proves nothing about ray input. Run two separate passes from a fresh launch, eye tracking not used, and log each pass separately:
+1. **Controller pass (counts for Gate 2):** input only through the emulator's virtual controller (ray + trigger/select), mouse not used to click panels. For each target — Vault, Identity, Dispatch, Reset — record: ray visibly hits the panel (yes/no), hover/focus feedback (yes/no), trigger press changes state (yes/no), screenshot or capture timestamp.
+2. **Pointer pass (diagnostic only):** same targets with the desktop mouse/pointer, if the emulator offers it. A pointer success never substitutes for a controller failure.
+3. With the controller only: Dispatch first → blocked, then Vault, Identity, Dispatch → clock shows T+11 and OBJECTIVE MISSED. Reset → T+0, every station offline, last trace cleared. Vault, Identity, Dispatch → T+8 and OBJECTIVE MET. Record the screen for both runs.
+4. Depth: confirm visually that three panels sit at three different distances, with Dispatch farthest; note any panel unreachable or occluded.
+Any cell left blank or failed means Gate 2 is not passed; leave it as recorded, do not fill it from code reading.
